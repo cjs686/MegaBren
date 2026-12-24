@@ -5,7 +5,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MegaBren">
-<title>megabren (b25)</title>
+<title>megabren (b26)</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
 <style>
 :root{--bg:#f6f5f1;--fg:#1d1d1b;--mut:#6b6a64;--card:#fff;--bd:#d8d6cd;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -105,7 +105,7 @@ select,input[type=number],button{font:inherit;color:var(--fg);background:var(--b
   <button id="savest" type="button" title="Save the game exactly as it is now (one slot, kept in this browser)">💾 Save state</button>
   <button id="loadst" type="button" title="Go back to the saved state">📂 Load state</button>
   <button id="godbt" type="button" title="Invincible on or off (also: hold R2 for 3 seconds)" aria-pressed="false">🛡️ Invincible: off</button>
-  <span id="buildtag" style="font:12px monospace;opacity:.6;margin-left:8px">build 2026-12-24 b25 no-Wily</span>
+  <span id="buildtag" style="font:12px monospace;opacity:.6;margin-left:8px">build 2026-12-24 b26 no-Wily</span>
  </div>
  <div id="play"><button id="fsx" type="button" title="Leave fullscreen">✕</button><button id="fsm" type="button" title="Mute or unmute the sound (M)">🔊</button>
  <canvas id="cv" width="256" height="240" tabindex="0"></canvas>
@@ -1972,7 +1972,8 @@ const BREN_BACK={climb:[[5, 2, "K"], [6, 2, "K"], [7, 2, "K"], [4, 3, "K"], [5, 
 const BREN_COL={K:0x0F,H:0x07,h:0x17,T:0x37,S:0x37};
 // (Mega Bren's own outline follows Mega Man's outline colour, so it flashes with his charge as the rest of him does)
 const brenCol=(ch,k1)=>ch==="K"?k1:(BREN_COL[ch]??0x0F);
-let bren=true;try{bren=localStorage.getItem("mb_bren")!=="0"}catch(e){}
+// (megabren, the NO_WILY version: Mega Bren starts off, on a first visit and on New game; switched on, it stays on)
+let bren=!NO_WILY;try{const v=localStorage.getItem("mb_bren");bren=NO_WILY?v==="1":v!=="0"}catch(e){}
 let brenSlide={};
 // Mega Bren hits twice as hard and is hit twice as hard: the hit points a hit takes from him are taken again
 function brenHurt(prev,now){return bren&&now<prev?Math.max(0,now-(prev-now)):now}
@@ -3733,7 +3734,7 @@ function resetProgress(){
 $("ng").onclick=()=>{
   let ok=true;try{ok=confirm("Start a new game? Beaten stages and the weapons you have won (in all three games) start over.")}catch(e){}
   if(!ok){$("cv").focus();return}
-  resetProgress();newGame();$("cv").focus()};
+  resetProgress();if(NO_WILY&&bren)toggleBren();newGame();$("cv").focus()};
 $("snd").onchange=ensureAudio;$("rs").onclick=start;
 $("prev-group").onclick=()=>{
   const v=+$("st").value;
