@@ -5,7 +5,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MegaBren">
-<title>megabren (b24)</title>
+<title>megabren (b25)</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
 <style>
 :root{--bg:#f6f5f1;--fg:#1d1d1b;--mut:#6b6a64;--card:#fff;--bd:#d8d6cd;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -89,7 +89,7 @@ select,input[type=number],button{font:inherit;color:var(--fg);background:var(--b
  <p class="ss-fine">Tap a line, or use Up / Down and A or Start. Mega Man 2, 3 and 4 play from your own ROMs: the graphics, music and game code are read from them in this browser, and the page holds no game data. Your ROMs stay in this browser and load by themselves next time.</p>
  <div hidden>
   <div id="slots"><div class="slot" id="slot2"><span class="slot-st"></span></div><div class="slot" id="slot3"><span class="slot-st"></span></div><div class="slot" id="slot4"><span class="slot-st"></span></div></div>
-  <label for="file"><input type="file" id="file" accept=".nes" multiple></label>
+  <label for="file"><input type="file" id="file" multiple></label>
   <button id="startbtn" type="button" disabled></button>
   <button id="forget" type="button"></button>
   <div id="roms"></div>
@@ -105,7 +105,7 @@ select,input[type=number],button{font:inherit;color:var(--fg);background:var(--b
   <button id="savest" type="button" title="Save the game exactly as it is now (one slot, kept in this browser)">💾 Save state</button>
   <button id="loadst" type="button" title="Go back to the saved state">📂 Load state</button>
   <button id="godbt" type="button" title="Invincible on or off (also: hold R2 for 3 seconds)" aria-pressed="false">🛡️ Invincible: off</button>
-  <span id="buildtag" style="font:12px monospace;opacity:.6;margin-left:8px">build 2026-12-24 b24 no-Wily</span>
+  <span id="buildtag" style="font:12px monospace;opacity:.6;margin-left:8px">build 2026-12-24 b25 no-Wily</span>
  </div>
  <div id="play"><button id="fsx" type="button" title="Leave fullscreen">✕</button><button id="fsm" type="button" title="Mute or unmute the sound (M)">🔊</button>
  <canvas id="cv" width="256" height="240" tabindex="0"></canvas>
@@ -4724,7 +4724,9 @@ function frontStep(){
 }
 // a tap or click on the screen: the line under it
 {const cv=typeof document!=="undefined"&&$("frontcv");
- if(cv&&cv.addEventListener)cv.addEventListener("pointerdown",e=>{
+ // (on "click", not "pointerdown": a touch's pointerdown does not count as a user action, so the browser would
+ // refuse to open the file picker from it on a phone)
+ if(cv&&cv.addEventListener)cv.addEventListener("click",e=>{
    const r=cv.getBoundingClientRect(),y=(e.clientY-r.top)*240/r.height,x=(e.clientX-r.left)*256/r.width;
    if(x>170)return;
    const i=FRONT_MENU_Y.findIndex(my=>y>=my-4&&y<my+11);

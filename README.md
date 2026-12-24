@@ -2,7 +2,7 @@
 
 Mega Man 2, 3 and 4 in one browser game: all 24 robot master stages from one stage select, every weapon usable in every stage, playable on phones (touch buttons or a controller).
 
-**Play:** https://cjs686.github.io/megabren/
+**Play:** https://cjs686.github.io/MegaBren/
 
 ## Bring your own ROMs
 
