@@ -5,7 +5,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MegaBren">
-<title>megabren (b27)</title>
+<title>megabren (b28)</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
 <style>
 :root{--bg:#f6f5f1;--fg:#1d1d1b;--mut:#6b6a64;--card:#fff;--bd:#d8d6cd;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -105,7 +105,7 @@ select,input[type=number],button{font:inherit;color:var(--fg);background:var(--b
   <button id="savest" type="button" title="Save the game exactly as it is now (one slot, kept in this browser)">💾 Save state</button>
   <button id="loadst" type="button" title="Go back to the saved state">📂 Load state</button>
   <button id="godbt" type="button" title="Invincible on or off (also: hold R2 for 3 seconds)" aria-pressed="false">🛡️ Invincible: off</button>
-  <span id="buildtag" style="font:12px monospace;opacity:.6;margin-left:8px">build 2026-12-24 b27 no-Wily</span>
+  <span id="buildtag" style="font:12px monospace;opacity:.6;margin-left:8px">build 2026-12-25 b28 no-Wily</span>
  </div>
  <div id="play"><button id="fsx" type="button" title="Leave fullscreen">✕</button><button id="fsm" type="button" title="Mute or unmute the sound (M)">🔊</button>
  <canvas id="cv" width="256" height="240" tabindex="0"></canvas>
@@ -4042,7 +4042,9 @@ function stepWMenu(){
     if(nc!==m.col){m.col=nc;m.row=Math.min(m.row,C[nc].length-1);sfx(0x2F);m.t=0}}
   const e=C[m.col][m.row];
   if(e==="E"){if((use||go)&&etanks>0&&P.hp<28){etanks--;m.fill=1;m.t=0}else if(go){closeWMenu()}return}
-  if(e==="B"){if(use||go){toggleBren();sfx(0x2F)}if(go)closeWMenu();return}   // (Toggle Mega Bren: A here, or Start to switch it and close)
+  // (Toggle Mega Bren: A switches it; Start switches it and closes, unless A has already switched it while the menu is
+  // open: then Start only closes, so A then Start does not switch it back)
+  if(e==="B"){if(use){toggleBren();m.bToggled=!m.bToggled;sfx(0x2F)}else if(go){if(!m.bToggled){toggleBren();sfx(0x2F)}closeWMenu()}return}
   if(go||use){setWeapon(e);closeWMenu()}
 }
 function closeWMenu(){wmenu=null;sfx(0x130);startPrev=true;prevKeys={...keys}}
