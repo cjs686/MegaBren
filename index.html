@@ -5,7 +5,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MegaBren">
-<title>megabren (b28)</title>
+<title>megabren (b29)</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
 <style>
 :root{--bg:#f6f5f1;--fg:#1d1d1b;--mut:#6b6a64;--card:#fff;--bd:#d8d6cd;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -105,7 +105,7 @@ select,input[type=number],button{font:inherit;color:var(--fg);background:var(--b
   <button id="savest" type="button" title="Save the game exactly as it is now (one slot, kept in this browser)">💾 Save state</button>
   <button id="loadst" type="button" title="Go back to the saved state">📂 Load state</button>
   <button id="godbt" type="button" title="Invincible on or off (also: hold R2 for 3 seconds)" aria-pressed="false">🛡️ Invincible: off</button>
-  <span id="buildtag" style="font:12px monospace;opacity:.6;margin-left:8px">build 2026-12-25 b28 no-Wily</span>
+  <span id="buildtag" style="font:12px monospace;opacity:.6;margin-left:8px">build 2026-12-25 b29 no-Wily</span>
  </div>
  <div id="play"><button id="fsx" type="button" title="Leave fullscreen">✕</button><button id="fsm" type="button" title="Mute or unmute the sound (M)">🔊</button>
  <canvas id="cv" width="256" height="240" tabindex="0"></canvas>
@@ -759,9 +759,14 @@ function ensureAudio(){
       else{snd=new NesSound(prg,actx.sampleRate);snd.vol=0.6;useScriptProcessor()}
       if(mode==="play"&&gameNo===2&&P)music();   // (only in a stage: on the boot screens Mega Man 2's own menus ask for their music)
     }
-    if(actx.state==="suspended")actx.resume();
+    // (not running: suspended, or "interrupted" on iOS after the app was in the background or a call came in. Resumed,
+    // and a silent sound started at once: on iOS that is what unlocks the sound inside a touch)
+    if(actx.state!=="running"){const p=actx.resume();if(p&&p.catch)p.catch(()=>{});
+      try{const b=actx.createBuffer(1,1,actx.sampleRate),src=actx.createBufferSource();src.buffer=b;src.connect(actx.destination);src.start(0)}catch(e){}}
   }catch(err){console.warn("audio unavailable:",err)}
 }
+// iOS: the game's sound is "playback", not an effect, so the ring / silent switch does not mute it (iOS 17 and later)
+try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
 function music(){if(snd)snd.play(MUSIC[+$("st").value])}
 // the engine that is heard: Mega Man 3's or 4's while one of their stages is played, else Mega Man 2's
 function snd34(g){
@@ -3787,7 +3792,8 @@ function pollPads(){
      if(r2&&prg&&started&&mode==="play"&&P){if(!godHold)godHold=now;else if(godHold>0&&now-godHold>=3000){godHold=-1;toggleGod()}}
      else if(!r2)godHold=0}
     for(const[i,d]of[[4,-1],[5,1]]){const p=b(i);if(p&&!gpBtn[i]&&prg&&mode==="play"&&!wmenu&&!T)cycleWeapon(d);gpBtn[i]=p}
-    if(Object.keys(now).length)ensureAudio();
+    if(Object.keys(now).length){ensureAudio();   // (a controller press cannot start the sound: if it is still off, say so, once a while)
+      if(actx&&actx.state!=="running"&&audioOn()&&started&&performance.now()>(window.__sndHintT||0)){window.__sndHintT=performance.now()+8000;uiNote("TAP SCREEN FOR SOUND")}}
     if(pad.id!==gpId){gpId=pad.id;showPad(true)}
   }else if(gpId){gpId="";showPad(false)}
   for(const k of["j","s","st","se","u","d","l","r"]){if(now[k]&&!gpPrev[k])keys[k]=1;else if(!now[k]&&gpPrev[k])keys[k]=0}
@@ -3810,6 +3816,13 @@ if(NO_WILY){try{const c=document.createElement("style");c.textContent="#godbt,#w
 if(typeof addEventListener==="function"){addEventListener("gamepadconnected",()=>pollPads());addEventListener("gamepaddisconnected",()=>pollPads())}
 const KM={Enter:"st",Shift:"se",ArrowLeft:"l",a:"l",A:"l",ArrowRight:"r",d:"r",D:"r",ArrowUp:"u",w:"u",W:"u",ArrowDown:"d",s:"d",S:"d",z:"j",Z:"j",k:"j",K:"j"," ":"j",x:"s",X:"s",j:"s",J:"s"};
 addEventListener("pointerdown",ensureAudio);
+// (on iOS a touch's pointerdown is not a user action, so the sound cannot start from it: the end of the touch and the
+// click can. The controller's buttons never count, so with only the controller used after a reload the sound waits
+// for the first touch)
+addEventListener("touchend",ensureAudio,{passive:true});addEventListener("click",ensureAudio);
+// back from the background (or the page brought back from the cache): the sound is started again
+addEventListener("visibilitychange",()=>{if(!document.hidden&&actx&&actx.state!=="running")ensureAudio()});
+addEventListener("pageshow",()=>{if(actx&&actx.state!=="running")ensureAudio()});
 addEventListener("keydown",e=>{ensureAudio();
   if(!started&&(e.key==="Enter"||e.key===" ")&&!e.repeat&&e.target.tagName!=="INPUT"){e.preventDefault();frontActivate(false);return}   // (the start screen's chosen line)
   if((e.key==="q"||e.key==="Q"||e.key==="e"||e.key==="E")&&!e.repeat&&prg&&e.target.tagName!=="INPUT"){cycleWeapon(e.key.toLowerCase()==="e"?1:-1);return}
